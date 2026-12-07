@@ -1,0 +1,103 @@
+// ----------------------
+// MODELS
+// ----------------------
+
+/// Your details, bank account and defaults. Copied onto every new invoice.
+model Profile {
+  id         String   @id @default(uuid())
+  userId     String   @unique @map("user_id")
+  fromName   String   @default("") @map("from_name")
+  fromEmail  String   @default("") @map("from_email")
+  fromPhone  String   @default("") @map("from_phone")
+  bankHolder String   @default("") @map("bank_holder")
+  bankNumber String   @default("") @map("bank_number")
+  bankName   String   @default("") @map("bank_name")
+  notes      String   @default("")
+  currency   Currency @default(NGN)
+  /// Days between the issue date and the due date on a new invoice
+  dueDays    Int      @default(7) @map("due_days")
+  /// The number the next invoice gets: INV-<year>-<invoiceSeq padded to 3>
+  invoiceSeq Int      @default(1) @map("invoice_seq")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profile")
+}
+
+/// A saved client, so you can pick one instead of retyping it.
+/// Invoices keep their own copy of the client details, so editing or deleting
+/// a saved client never changes an invoice you already issued.
+model Clients {
+  id      String @id @default(uuid())
+  name    String
+  email   String @default("")
+  address String @default("")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  invoices Invoices[]
+
+  @@index([name])
+  @@map("clients")
+}
+
+/// An invoice. Client, bank and sender details are stored as a snapshot on the invoice itself.
+model Invoices {
+  id        String        @id @default(uuid())
+  /// e.g. INV-2026-001. Unique.
+  number    String        @unique
+  status    InvoiceStatus @default(DRAFT)
+  issueDate DateTime      @map("issue_date") @db.Date
+  dueDate   DateTime      @map("due_date") @db.Date
+  paidAt    DateTime?     @map("paid_at") @db.Timestamptz(6)
+  currency  Currency      @default(NGN)
+  project   String        @default("")
+
+  clientId      String? @map("client_id")
+  clientName    String  @default("") @map("client_name")
+  clientEmail   String  @default("") @map("client_email")
+  clientAddress String  @default("") @map("client_address")
+
+  /// Deposit already paid, in the invoice currency
+  deposit Decimal @default(0) @db.Decimal(14, 2)
+
+  bankHolder String @default("") @map("bank_holder")
+  bankNumber String @default("") @map("bank_number")
+  bankName   String @default("") @map("bank_name")
+
+  fromName  String @default("") @map("from_name")
+  fromEmail String @default("") @map("from_email")
+  fromPhone String @default("") @map("from_phone")
+
+  notes String @default("")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  client Clients?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  items  InvoiceItems[]
+
+  @@index([issueDate])
+  @@index([status])
+  @@index([clientId])
+  @@map("invoices")
+}
+
+/// One line on an invoice. `position` keeps them in the order you typed them.
+model InvoiceItems {
+  id          String  @id @default(uuid())
+  invoiceId   String  @map("invoice_id")
+  position    Int
+  description String  @default("")
+  qty         Decimal @default(1) @db.Decimal(12, 3)
+  rate        Decimal @default(0) @db.Decimal(14, 2)
+
+  invoice Invoices @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId, position])
+  @@map("invoice_items")
+}
