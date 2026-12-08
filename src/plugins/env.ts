@@ -24,6 +24,8 @@ const schema = z.object({
   // Only the seed (prisma/seed.ts) reads these two.
   ADMIN_EMAIL: z.email().optional(),
   ADMIN_PASSWORD: z.string().optional(),
+    // "false" turns POST /auth/register off (existing accounts keep working)
+  ALLOW_REGISTRATION: z.enum(["true", "false"]).default("true").transform((v) => v === "true"),
   HOST: z.string().default("0.0.0.0"),
   CORS_ORIGIN: z.string().default("*"),
   RATE_LIMIT_MAX: z.coerce.number().default(100),

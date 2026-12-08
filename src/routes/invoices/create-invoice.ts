@@ -23,9 +23,10 @@ async function handler(
   const { id: userId } = await request.requireAuth();
   const body = request.body;
 
+  // you can only link one of your own saved clients
   if (body.clientId) {
-    const client = await this.prisma.clients.findUnique({
-      where: { id: body.clientId },
+    const client = await this.prisma.clients.findFirst({
+      where: { id: body.clientId, userId },
       select: { id: true },
     });
     if (!client) throw ApiError.notFound("Client");
@@ -34,12 +35,12 @@ async function handler(
   try {
     const invoice = await this.prisma.$transaction(async (tx) => {
       const profile = await getOrCreateProfile(tx, userId);
-      const next = await nextFreeNumber(tx, profile.invoiceSeq);
+      const next = await nextFreeNumber(tx, userId, profile.invoiceSeq);
 
       const number = body.number ?? next.number;
       if (body.number) {
         const taken = await tx.invoices.findUnique({
-          where: { number },
+          where: { userId_number: { userId, number } },
           select: { id: true },
         });
         if (taken) throw ApiError.conflict(`Invoice number ${number} is already used`);
@@ -55,6 +56,7 @@ async function handler(
 
       return tx.invoices.create({
         data: {
+          userId,
           number,
           ...toInvoiceFields(body),
           items: { create: toItems(body.items) },

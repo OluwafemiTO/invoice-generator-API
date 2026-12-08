@@ -18,11 +18,12 @@ async function handler(
   request: FastifyRequest<{ Querystring: z.infer<typeof schema> }>,
   reply: FastifyReply,
 ) {
-  await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
   const { status, client_id, q, page, per_page } = request.query;
 
   const where: Prisma.InvoicesWhereInput = {
+    userId,
     ...(status && { status }),
     ...(client_id && { clientId: client_id }),
     ...(q && {

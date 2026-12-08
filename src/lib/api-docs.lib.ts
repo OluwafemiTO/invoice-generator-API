@@ -33,6 +33,7 @@ export const ENDPOINTS: EndpointDoc[] = [
 
   // ── Auth ──
   { group: "Auth", method: "POST", path: "/auth/login", access: "public", summary: "Sign in.", body: "{ email, password (6-64 chars) }", returns: "{ user: { id, name, email, created_at }, accessToken }", notes: "Also sets the httpOnly refresh_token cookie. 5 attempts per minute per IP." },
+  { group: "Auth", method: "POST", path: "/auth/register", access: "public", summary: "Create an account and sign in.", body: "{ name (max 120), email, password (8-64 chars) }", returns: "201 { user: { id, name, email, created_at }, accessToken }", notes: "Also sets the httpOnly refresh_token cookie and fills your profile with your name and email. 409 if the email is taken, 403 if ALLOW_REGISTRATION=false. 10 per hour per IP." },
   { group: "Auth", method: "POST", path: "/auth/refresh", access: "public", summary: "Swap the refresh cookie for a new access token.", returns: "{ accessToken }", notes: "Needs the refresh_token cookie. Each refresh token works once; reusing one signs out every session. 30 per minute per IP." },
   { group: "Auth", method: "POST", path: "/auth/logout", access: "public", summary: "Revoke the refresh token and clear the cookie.", returns: "null" },
   { group: "Auth", method: "GET", path: "/me", access: "auth", summary: "The signed-in user.", returns: "{ id, name, email, createdAt }" },

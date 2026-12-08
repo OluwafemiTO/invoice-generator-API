@@ -9,10 +9,10 @@ async function handler(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
-  const { id } = await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
-  const profile = await getOrCreateProfile(this.prisma, id);
-  const { number } = await nextFreeNumber(this.prisma, profile.invoiceSeq);
+  const profile = await getOrCreateProfile(this.prisma, userId);
+  const { number } = await nextFreeNumber(this.prisma, userId, profile.invoiceSeq);
 
   return sendSuccess(reply, { number });
 }

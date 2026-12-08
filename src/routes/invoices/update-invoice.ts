@@ -24,20 +24,20 @@ async function handler(
   }>,
   reply: FastifyReply,
 ) {
-  await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
   const { id } = request.params;
   const body = request.body;
 
-  const existing = await this.prisma.invoices.findUnique({
-    where: { id },
+  const existing = await this.prisma.invoices.findFirst({
+    where: { id, userId },
     select: { id: true, number: true },
   });
   if (!existing) throw ApiError.notFound("Invoice");
 
   if (body.clientId) {
-    const client = await this.prisma.clients.findUnique({
-      where: { id: body.clientId },
+    const client = await this.prisma.clients.findFirst({
+      where: { id: body.clientId, userId },
       select: { id: true },
     });
     if (!client) throw ApiError.notFound("Client");
@@ -45,7 +45,7 @@ async function handler(
 
   if (body.number && body.number !== existing.number) {
     const taken = await this.prisma.invoices.findUnique({
-      where: { number: body.number },
+      where: { userId_number: { userId, number: body.number } },
       select: { id: true },
     });
     if (taken) throw ApiError.conflict(`Invoice number ${body.number} is already used`);

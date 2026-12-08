@@ -16,13 +16,13 @@ async function handler(
   }>,
   reply: FastifyReply,
 ) {
-  await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
   const { id } = request.params;
   const { status } = request.body;
 
-  const existing = await this.prisma.invoices.findUnique({
-    where: { id },
+  const existing = await this.prisma.invoices.findFirst({
+    where: { id, userId },
     select: { id: true, paidAt: true },
   });
   if (!existing) throw ApiError.notFound("Invoice");

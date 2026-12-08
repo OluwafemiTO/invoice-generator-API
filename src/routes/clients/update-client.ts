@@ -15,11 +15,11 @@ async function handler(
   }>,
   reply: FastifyReply,
 ) {
-  await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
   const { id } = request.params;
 
-  const existing = await this.prisma.clients.findUnique({ where: { id } });
+  const existing = await this.prisma.clients.findFirst({ where: { id, userId } });
   if (!existing) throw ApiError.notFound("Client");
 
   const client = await this.prisma.clients.update({

@@ -27,11 +27,12 @@ model Profile {
   @@map("profile")
 }
 
-/// A saved client, so you can pick one instead of retyping it.
+/// A saved client, so you can pick one instead of retyping it. Belongs to one user.
 /// Invoices keep their own copy of the client details, so editing or deleting
 /// a saved client never changes an invoice you already issued.
 model Clients {
   id      String @id @default(uuid())
+  userId  String @map("user_id")
   name    String
   email   String @default("")
   address String @default("")
@@ -39,17 +40,20 @@ model Clients {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  user     Users      @relation(fields: [userId], references: [id], onDelete: Cascade)
   invoices Invoices[]
 
-  @@index([name])
+  @@index([userId, name])
   @@map("clients")
 }
 
-/// An invoice. Client, bank and sender details are stored as a snapshot on the invoice itself.
+/// An invoice. Belongs to one user. Client, bank and sender details are stored as a
+/// snapshot on the invoice itself.
 model Invoices {
   id        String        @id @default(uuid())
-  /// e.g. INV-2026-001. Unique.
-  number    String        @unique
+  userId    String        @map("user_id")
+  /// e.g. INV-2026-001. Unique per user, so two people can both have an INV-2026-001.
+  number    String
   status    InvoiceStatus @default(DRAFT)
   issueDate DateTime      @map("issue_date") @db.Date
   dueDate   DateTime      @map("due_date") @db.Date
@@ -78,11 +82,13 @@ model Invoices {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  user   Users          @relation(fields: [userId], references: [id], onDelete: Cascade)
   client Clients?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
   items  InvoiceItems[]
 
-  @@index([issueDate])
-  @@index([status])
+  @@unique([userId, number])
+  @@index([userId, issueDate])
+  @@index([userId, status])
   @@index([clientId])
   @@map("invoices")
 }

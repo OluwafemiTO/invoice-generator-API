@@ -8,9 +8,11 @@ async function handler(
   request: FastifyRequest<{ Body: z.infer<typeof createClientSchema> }>,
   reply: FastifyReply,
 ) {
-  await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
-  const client = await this.prisma.clients.create({ data: request.body });
+  const client = await this.prisma.clients.create({
+    data: { ...request.body, userId },
+  });
 
   return sendSuccess(reply, { client: toClient(client) }, 201);
 }

@@ -7,9 +7,10 @@ async function handler(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
-  await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
   const rows = await this.prisma.clients.findMany({
+    where: { userId },
     orderBy: [{ name: "asc" }, { createdAt: "asc" }],
   });
 

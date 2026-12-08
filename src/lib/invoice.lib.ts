@@ -117,13 +117,22 @@ export function formatInvoiceNumber(seq: number, year = new Date().getUTCFullYea
 }
 
 /**
- * The first number at or after [startSeq] that no invoice uses yet.
+ * The first number at or after [startSeq] that this user has not used yet.
  * Skips over numbers you typed by hand so the counter never gets stuck.
  */
-export async function nextFreeNumber(db: Prisma.TransactionClient, startSeq: number) {
+export async function nextFreeNumber(
+  db: Prisma.TransactionClient,
+  userId: string,
+  startSeq: number,
+) {
   let seq = startSeq;
   let number = formatInvoiceNumber(seq);
-  while (await db.invoices.findUnique({ where: { number }, select: { id: true } })) {
+  while (
+    await db.invoices.findUnique({
+      where: { userId_number: { userId, number } },
+      select: { id: true },
+    })
+  ) {
     seq++;
     number = formatInvoiceNumber(seq);
   }

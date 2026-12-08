@@ -11,11 +11,11 @@ async function handler(
   request: FastifyRequest<{ Params: z.infer<typeof schema> }>,
   reply: FastifyReply,
 ) {
-  await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
   const { id } = request.params;
 
-  const client = await this.prisma.clients.findUnique({ where: { id } });
+  const client = await this.prisma.clients.findFirst({ where: { id, userId } });
   if (!client) throw ApiError.notFound("Client");
 
   await this.prisma.clients.delete({ where: { id } });

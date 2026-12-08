@@ -2,7 +2,7 @@
 // MODELS
 // ----------------------
 
-/// The owner's account. There is exactly one, created by the seed. No sign-up route exists.
+/// An account. People create one through POST /auth/register (or the seed makes the first).
 model Users {
   id       String @id @default(uuid())
   name     String
@@ -14,6 +14,8 @@ model Users {
 
   sessions Session[]
   profile  Profile?
+  clients  Clients[]
+  invoices Invoices[]
 
   @@map("users")
 }

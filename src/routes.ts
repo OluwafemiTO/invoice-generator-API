@@ -5,6 +5,7 @@ import { FastifyPluginAsync } from "fastify";
 import { login } from "./routes/auth/login.js";
 import { logout } from "./routes/auth/logout.js";
 import { refresh } from "./routes/auth/refresh.js";
+import { register } from "./routes/auth/register.js";
 import { me } from "./routes/auth/me.js";
 
 import { get_profile } from "./routes/profile/get-profile.js";
@@ -59,6 +60,7 @@ const routes: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.post("/auth/login", login);
   fastify.post("/auth/logout", logout);
   fastify.post("/auth/refresh", refresh);
+  fastify.post("/auth/register", register);
   fastify.get("/me", me);
 
   // Profile

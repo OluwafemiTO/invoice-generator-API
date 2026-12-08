@@ -11,12 +11,12 @@ async function handler(
   request: FastifyRequest<{ Params: z.infer<typeof schema> }>,
   reply: FastifyReply,
 ) {
-  await request.requireAuth();
+  const { id: userId } = await request.requireAuth();
 
   const { id } = request.params;
 
-  const invoice = await this.prisma.invoices.findUnique({
-    where: { id },
+  const invoice = await this.prisma.invoices.findFirst({
+    where: { id, userId },
     select: { id: true },
   });
   if (!invoice) throw ApiError.notFound("Invoice");
